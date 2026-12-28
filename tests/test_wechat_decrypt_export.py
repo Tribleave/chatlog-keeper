@@ -4,8 +4,17 @@ import hashlib
 import hmac
 from pathlib import Path
 import struct
+import sys
+
+import pytest
 
 from chatlog_keeper.wechat_decrypt_export import export_keys
+
+
+pytestmark = pytest.mark.skipif(
+    not sys.platform.startswith("linux"),
+    reason="wechat-decrypt compatibility export is Linux-only",
+)
 
 
 def _encrypted_page1(master: bytes, salt: bytes) -> tuple[bytes, bytes]:
