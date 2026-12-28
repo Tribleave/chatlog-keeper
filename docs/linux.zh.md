@@ -106,6 +106,23 @@ chatlog-keeper wechat --days 7 --out ./out
 chatlog-keeper qq --days 7 --out ./out
 ```
 
+### 导出为 `wechat-decrypt` 的 `all_keys.json`
+
+如果需要继续使用只接受“每个数据库一个 `enc_key`”的旧版
+`wechat-decrypt` 解密器，可以使用兼容导出入口：
+
+```bash
+python -m chatlog_keeper.wechat_decrypt_export \
+  --db-dir ~/Documents/xwechat_files/<wxid_...>/db_storage \
+  --output ./all_keys.json \
+  --timeout 300
+```
+
+它复用 Linux 主动 KDF 捕获和本地密钥缓存，不再依赖旧版 `x'<64hex...>'`
+堆扫描；随后按每个数据库的 salt 派生 page key，并对每个数据库第一页做
+HMAC 校验。没有有效缓存时，它会启动一个受控微信子进程，普通用户权限即可，
+不需要 `sudo`。输出文件权限为 `0600`，原始 master key 不会打印到终端。
+
 源码安装会在首次使用时编译这段可审计的 C helper，因此需要 `gcc` 或 `clang`
 （`sudo apt install build-essential`）。如果所选版本提供
 `chatlog-keeper-linux-x86_64`，该独立包会内置编译后的 helper。

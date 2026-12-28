@@ -122,6 +122,24 @@ chatlog-keeper wechat --days 7 --out ./out
 chatlog-keeper qq --days 7 --out ./out
 ```
 
+### Exporting `wechat-decrypt` compatible `all_keys.json`
+
+To keep using an older `wechat-decrypt` decryptor that expects one `enc_key`
+per database, run:
+
+```bash
+python -m chatlog_keeper.wechat_decrypt_export \
+  --db-dir ~/Documents/xwechat_files/<wxid_...>/db_storage \
+  --output ./all_keys.json \
+  --timeout 300
+```
+
+This reuses the Linux active KDF capture and the local key cache instead of the
+old `x'<64hex...>'` heap scan. It derives each database page key from that
+database's salt and verifies every page key against page-1 HMAC. Without a
+valid cache it starts a controlled WeChat child as the normal user (no `sudo`),
+and never prints the master key. The output file is written with mode `0600`.
+
 A source install compiles the tiny C helpers on first use and therefore needs
 `gcc` or `clang` (`sudo apt install build-essential`). When available, the standalone
 `chatlog-keeper-linux-x86_64` build includes the compiled helpers.
